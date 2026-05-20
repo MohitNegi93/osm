@@ -1,0 +1,1198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Stanford Academic Portal | Premium Login</title>
+  <!-- Font Awesome 6 for elegant icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background: #f8f9fa;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1.5rem;
+      margin: 0;
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    /* Subtle grid pattern background */
+    body::before {
+      content: "";
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background-image: 
+        linear-gradient(rgba(0, 0, 0, 0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0, 0, 0, 0.03) 1px, transparent 1px);
+      background-size: 30px 30px;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* Subtle top gradient accent */
+    body::after {
+      content: "";
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 4px;
+      background: linear-gradient(90deg, #8B0000, #C41E3A, #8B0000);
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    /* Premium Toast Notification Container */
+    .toast-container {
+      position: fixed;
+      top: 20px;
+      right: 20px;
+      z-index: 9999;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      pointer-events: none;
+    }
+
+    .toast {
+      min-width: 380px;
+      max-width: 450px;
+      background: #ffffff;
+      border-radius: 12px;
+      padding: 16px 20px;
+      display: flex;
+      align-items: flex-start;
+      gap: 14px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.12), 0 4px 10px rgba(0, 0, 0, 0.06);
+      pointer-events: auto;
+      transform: translateX(120%);
+      animation: slideInToast 0.4s cubic-bezier(0.68, -0.55, 0.265, 1.55) forwards;
+      position: relative;
+      overflow: hidden;
+      border: 1px solid rgba(0, 0, 0, 0.06);
+    }
+
+    .toast::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 4px;
+      height: 100%;
+    }
+
+    .toast.error::before {
+      background: #DC2626;
+    }
+
+    .toast.success::before {
+      background: #059669;
+    }
+
+    .toast.warning::before {
+      background: #D97706;
+    }
+
+    .toast.info::before {
+      background: #2563EB;
+    }
+
+    @keyframes slideInToast {
+      from {
+        transform: translateX(120%);
+        opacity: 0;
+      }
+      to {
+        transform: translateX(0);
+        opacity: 1;
+      }
+    }
+
+    @keyframes slideOutToast {
+      from {
+        transform: translateX(0);
+        opacity: 1;
+      }
+      to {
+        transform: translateX(120%);
+        opacity: 0;
+      }
+    }
+
+    .toast.removing {
+      animation: slideOutToast 0.3s ease-in forwards;
+    }
+
+    .toast-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.2rem;
+      flex-shrink: 0;
+    }
+
+    .toast.error .toast-icon {
+      background: #FEE2E2;
+      color: #DC2626;
+    }
+
+    .toast.success .toast-icon {
+      background: #D1FAE5;
+      color: #059669;
+    }
+
+    .toast.warning .toast-icon {
+      background: #FEF3C7;
+      color: #D97706;
+    }
+
+    .toast.info .toast-icon {
+      background: #DBEAFE;
+      color: #2563EB;
+    }
+
+    .toast-content {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .toast-title {
+      font-weight: 600;
+      font-size: 0.9rem;
+      color: #1a1a1a;
+      letter-spacing: -0.2px;
+    }
+
+    .toast-message {
+      font-size: 0.82rem;
+      color: #666;
+      line-height: 1.4;
+    }
+
+    .toast-close {
+      background: none;
+      border: none;
+      color: #999;
+      cursor: pointer;
+      font-size: 0.9rem;
+      padding: 4px;
+      transition: color 0.2s;
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+
+    .toast-close:hover {
+      color: #333;
+    }
+
+    .toast-progress {
+      position: absolute;
+      bottom: 0;
+      left: 4px;
+      right: 0;
+      height: 3px;
+      background: rgba(0, 0, 0, 0.05);
+    }
+
+    .toast-progress-bar {
+      height: 100%;
+      border-radius: 0 2px 0 0;
+      animation: progressShrink linear forwards;
+    }
+
+    .toast.error .toast-progress-bar {
+      background: #DC2626;
+    }
+
+    .toast.success .toast-progress-bar {
+      background: #059669;
+    }
+
+    .toast.warning .toast-progress-bar {
+      background: #D97706;
+    }
+
+    .toast.info .toast-progress-bar {
+      background: #2563EB;
+    }
+
+    @keyframes progressShrink {
+      from { width: 100%; }
+      to { width: 0%; }
+    }
+
+    .login-card {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      width: 100%;
+      max-width: 1050px;
+      min-height: 620px;
+      background: #ffffff;
+      border-radius: 1.5rem;
+      box-shadow: 
+        0 25px 60px rgba(0, 0, 0, 0.12),
+        0 8px 20px rgba(0, 0, 0, 0.06),
+        0 0 0 1px rgba(0, 0, 0, 0.04);
+      overflow: hidden;
+      transition: all 0.35s ease;
+    }
+
+    .login-card:hover {
+      box-shadow: 
+        0 30px 70px rgba(0, 0, 0, 0.15),
+        0 12px 28px rgba(0, 0, 0, 0.08),
+        0 0 0 1px rgba(0, 0, 0, 0.06);
+      transform: translateY(-2px);
+    }
+
+    /* Left brand panel - Graph paper texture with university branding */
+    .brand-panel {
+      flex: 1;
+      background: #ffffff;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 3rem 2.2rem;
+      position: relative;
+      color: #1a1a1a;
+      text-align: center;
+      border-right: 1px solid rgba(0, 0, 0, 0.08);
+      overflow: hidden;
+    }
+
+    /* Graph paper texture on left panel */
+    .brand-panel::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background-image: 
+        linear-gradient(rgba(0, 0, 0, 0.04) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0, 0, 0, 0.04) 1px, transparent 1px);
+      background-size: 25px 25px;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* Subtle shadow overlay for depth */
+    .brand-panel::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: 
+        radial-gradient(circle at 50% 30%, rgba(139, 0, 0, 0.03) 0%, transparent 60%),
+        radial-gradient(circle at 80% 70%, rgba(0, 0, 0, 0.02) 0%, transparent 50%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .brand-content {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    /* University Logo */
+    .university-logo {
+      width: 90px;
+      height: 90px;
+      margin-bottom: 1.5rem;
+      position: relative;
+      animation: logoEntrance 0.8s ease-out;
+    }
+
+    @keyframes logoEntrance {
+      from {
+        opacity: 0;
+        transform: scale(0.8) translateY(-10px);
+      }
+      to {
+        opacity: 1;
+        transform: scale(1) translateY(0);
+      }
+    }
+
+    .logo-shield {
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(135deg, #8B0000, #A52A2A);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 
+        0 8px 25px rgba(139, 0, 0, 0.2),
+        0 0 0 6px rgba(139, 0, 0, 0.05),
+        0 0 0 12px rgba(139, 0, 0, 0.02);
+      animation: logoPulse 3s ease-in-out infinite;
+    }
+
+    @keyframes logoPulse {
+      0%, 100% { box-shadow: 0 8px 25px rgba(139, 0, 0, 0.2), 0 0 0 6px rgba(139, 0, 0, 0.05), 0 0 0 12px rgba(139, 0, 0, 0.02); }
+      50% { box-shadow: 0 12px 30px rgba(139, 0, 0, 0.25), 0 0 0 8px rgba(139, 0, 0, 0.07), 0 0 0 15px rgba(139, 0, 0, 0.03); }
+    }
+
+    .logo-shield i {
+      font-size: 2.8rem;
+      color: #ffffff;
+      filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.2));
+    }
+
+    .logo-shield:hover {
+      animation: logoSpin 0.6s ease-in-out;
+    }
+
+    @keyframes logoSpin {
+      0% { transform: rotate(0deg) scale(1); }
+      50% { transform: rotate(180deg) scale(1.1); }
+      100% { transform: rotate(360deg) scale(1); }
+    }
+
+    /* University Name */
+    .university-name {
+      font-size: 1.4rem;
+      font-weight: 700;
+      color: #1a1a1a;
+      letter-spacing: -0.3px;
+      margin-bottom: 0.3rem;
+      animation: slideUp 0.8s ease-out 0.2s both;
+    }
+
+    @keyframes slideUp {
+      from {
+        opacity: 0;
+        transform: translateY(15px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .university-subtitle {
+      font-size: 0.8rem;
+      font-weight: 500;
+      color: #666;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      margin-bottom: 1.5rem;
+      animation: slideUp 0.8s ease-out 0.3s both;
+    }
+
+    /* Divider line */
+    .brand-divider {
+      width: 50px;
+      height: 2px;
+      background: #8B0000;
+      margin: 0 auto 1.5rem;
+      animation: expandWidth 0.8s ease-out 0.4s both;
+    }
+
+    @keyframes expandWidth {
+      from { width: 0; }
+      to { width: 50px; }
+    }
+
+    .brand-description {
+      color: #555;
+      font-size: 0.95rem;
+      line-height: 1.6;
+      max-width: 260px;
+      margin: 0 auto 1.8rem auto;
+      font-weight: 400;
+      animation: fadeInUp 0.8s ease-out 0.5s both;
+    }
+
+    @keyframes fadeInUp {
+      from {
+        opacity: 0;
+        transform: translateY(15px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .premium-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      background: #fafafa;
+      padding: 0.6rem 1.3rem;
+      border-radius: 40px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      letter-spacing: 0.8px;
+      color: #333;
+      border: 1px solid rgba(0, 0, 0, 0.1);
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+      animation: fadeInUp 0.8s ease-out 0.6s both, badgeGlow 3s ease-in-out infinite 1s;
+      transition: all 0.3s ease;
+    }
+
+    @keyframes badgeGlow {
+      0%, 100% { box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05); }
+      50% { box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1); }
+    }
+
+    .premium-badge:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.1);
+    }
+
+    .premium-badge i {
+      color: #8B0000;
+      font-size: 0.85rem;
+    }
+
+    /* Right form panel - Clean and professional */
+    .form-panel {
+      flex: 1.15;
+      background: #ffffff;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: 2.8rem 3rem;
+      color: #1a1a1a;
+      position: relative;
+    }
+
+    .form-header {
+      margin-bottom: 2.2rem;
+      animation: slideRight 0.8s ease-out;
+    }
+
+    @keyframes slideRight {
+      from {
+        opacity: 0;
+        transform: translateX(-20px);
+      }
+      to {
+        opacity: 1;
+        transform: translateX(0);
+      }
+    }
+
+    .form-header h1 {
+      font-size: 2rem;
+      font-weight: 700;
+      letter-spacing: -0.4px;
+      color: #1a1a1a;
+      margin-bottom: 0.35rem;
+    }
+
+    .form-header span {
+      color: #666;
+      font-size: 0.9rem;
+      font-weight: 500;
+      display: flex;
+      align-items: center;
+      gap: 0.3rem;
+    }
+
+    .input-group {
+      margin-bottom: 1.5rem;
+      position: relative;
+      animation: fadeInUp 0.6s ease-out both;
+    }
+
+    .input-group:nth-child(1) { animation-delay: 0.15s; }
+    .input-group:nth-child(2) { animation-delay: 0.3s; }
+
+    /* Input error state */
+    .input-group.error .input-field {
+      border-color: #DC2626;
+      background: #FFF5F5;
+    }
+
+    .input-group.error .input-icon {
+      color: #DC2626;
+    }
+
+    .input-group.error .input-label {
+      color: #DC2626;
+    }
+
+    .error-message {
+      font-size: 0.72rem;
+      color: #DC2626;
+      margin-top: 0.4rem;
+      display: flex;
+      align-items: center;
+      gap: 0.3rem;
+      font-weight: 500;
+      animation: fadeInUp 0.3s ease-out;
+    }
+
+    .input-label {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.78rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.9px;
+      color: #555;
+      margin-bottom: 0.5rem;
+    }
+
+    .forgot-link {
+      color: #8B0000;
+      text-decoration: none;
+      font-size: 0.75rem;
+      font-weight: 600;
+      transition: color 0.2s;
+      text-transform: none;
+      letter-spacing: 0.3px;
+    }
+
+    .forgot-link:hover {
+      color: #A52A2A;
+      text-decoration: underline;
+    }
+
+    .input-field {
+      width: 100%;
+      background: #fafafa;
+      border: 1.5px solid #e0e0e0;
+      border-radius: 0.8rem;
+      padding: 0.9rem 1.2rem;
+      font-size: 0.95rem;
+      color: #1a1a1a;
+      outline: none;
+      transition: all 0.25s ease;
+      display: flex;
+      align-items: center;
+      box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.02);
+    }
+
+    .input-field:focus-within {
+      border-color: #8B0000;
+      box-shadow: 0 0 0 4px rgba(139, 0, 0, 0.05), inset 0 2px 4px rgba(0, 0, 0, 0.02);
+      background: #ffffff;
+    }
+
+    .input-wrapper {
+      position: relative;
+      display: flex;
+      align-items: center;
+      width: 100%;
+    }
+
+    .input-wrapper input {
+      width: 100%;
+      background: transparent;
+      border: none;
+      padding: 0;
+      font-size: 0.95rem;
+      color: #1a1a1a;
+      outline: none;
+      font-family: inherit;
+      letter-spacing: 0.3px;
+      font-weight: 500;
+    }
+
+    .input-wrapper input::placeholder {
+      color: #999;
+      font-weight: 400;
+    }
+
+    .input-icon {
+      color: #888;
+      font-size: 1rem;
+      margin-right: 0.8rem;
+      transition: color 0.2s, transform 0.3s;
+    }
+
+    .input-field:focus-within .input-icon {
+      color: #8B0000;
+      transform: scale(1.1);
+    }
+
+    .toggle-password {
+      background: transparent;
+      border: none;
+      color: #888;
+      cursor: pointer;
+      font-size: 0.9rem;
+      padding: 0.25rem;
+      transition: color 0.2s;
+      margin-left: 0.3rem;
+    }
+
+    .toggle-password:hover {
+      color: #555;
+    }
+
+    .options-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin: 1.2rem 0 1.8rem;
+      font-size: 0.82rem;
+      animation: fadeInUp 0.6s ease-out 0.45s both;
+    }
+
+    .checkbox-container {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      color: #555;
+      cursor: pointer;
+      font-weight: 500;
+    }
+
+    .checkbox-container input {
+      accent-color: #8B0000;
+      width: 1rem;
+      height: 1rem;
+      margin: 0;
+      cursor: pointer;
+      border-radius: 4px;
+    }
+
+    .btn-login {
+      width: 100%;
+      background: #1a1a1a;
+      border: none;
+      padding: 1rem;
+      border-radius: 0.8rem;
+      font-weight: 600;
+      font-size: 1rem;
+      color: white;
+      letter-spacing: 0.5px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.6rem;
+      transition: all 0.3s ease;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
+      margin-bottom: 1.5rem;
+      position: relative;
+      overflow: hidden;
+      animation: fadeInUp 0.6s ease-out 0.6s both;
+    }
+
+    .btn-login::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.1), transparent);
+      transition: left 0.55s ease;
+    }
+
+    .btn-login:hover::before {
+      left: 100%;
+    }
+
+    .btn-login:hover {
+      background: #2a2a2a;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.25);
+      transform: translateY(-1px);
+    }
+
+    .btn-login:active {
+      transform: scale(0.98);
+    }
+
+    .btn-login i {
+      font-size: 0.9rem;
+      transition: transform 0.2s;
+    }
+
+    .btn-login:hover i {
+      transform: translateX(4px);
+    }
+
+    .divider {
+      display: flex;
+      align-items: center;
+      text-align: center;
+      color: #999;
+      font-size: 0.7rem;
+      margin: 1.2rem 0 1.2rem;
+      letter-spacing: 0.5px;
+      font-weight: 500;
+      animation: fadeInUp 0.6s ease-out 0.7s both;
+    }
+
+    .divider::before,
+    .divider::after {
+      content: "";
+      flex: 1;
+      border-bottom: 1px solid #e0e0e0;
+    }
+
+    .divider span {
+      margin: 0 0.8rem;
+      color: #888;
+    }
+
+    .social-icons {
+      display: flex;
+      justify-content: center;
+      gap: 1rem;
+      margin-bottom: 1.8rem;
+      animation: fadeInUp 0.6s ease-out 0.8s both;
+    }
+
+    .social-btn {
+      background: #fafafa;
+      border: 1px solid #e0e0e0;
+      width: 44px;
+      height: 44px;
+      border-radius: 0.6rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #555;
+      font-size: 1.1rem;
+      transition: all 0.25s ease;
+      cursor: pointer;
+      text-decoration: none;
+    }
+
+    .social-btn:hover {
+      background: #f0f0f0;
+      border-color: #ccc;
+      color: #1a1a1a;
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+    }
+
+    .signup-text {
+      text-align: center;
+      font-size: 0.85rem;
+      color: #666;
+      font-weight: 500;
+      animation: fadeInUp 0.6s ease-out 0.9s both;
+    }
+
+    .signup-text a {
+      color: #8B0000;
+      font-weight: 700;
+      text-decoration: none;
+      margin-left: 0.2rem;
+      transition: all 0.3s ease;
+    }
+
+    .signup-text a:hover {
+      text-decoration: underline;
+      color: #A52A2A;
+    }
+
+    /* Footer with app version */
+    .app-footer {
+      text-align: center;
+      margin-top: auto;
+      padding-top: 1rem;
+      font-size: 0.7rem;
+      color: #999;
+      letter-spacing: 0.5px;
+      animation: fadeInUp 0.6s ease-out 1s both;
+    }
+
+    .app-footer span {
+      font-weight: 600;
+      color: #666;
+    }
+
+    @media (max-width: 780px) {
+      .login-card {
+        flex-direction: column;
+        max-width: 480px;
+        border-radius: 1.2rem;
+      }
+      .brand-panel {
+        padding: 2rem 1.8rem;
+        border-right: none;
+        border-bottom: 1px solid rgba(0, 0, 0, 0.08);
+      }
+      .form-panel {
+        padding: 2rem 1.8rem;
+      }
+
+      .toast {
+        min-width: 300px;
+        max-width: 350px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Premium Toast Notification Container -->
+  <div class="toast-container" id="toastContainer"></div>
+
+  <div class="login-card">
+    <!-- Left: University Branding with Graph Paper Texture -->
+    <div class="brand-panel">
+      <div class="brand-content">
+        <!-- University Logo -->
+        <div class="university-logo">
+          <div class="logo-shield">
+            <i class="fas fa-university"></i>
+          </div>
+        </div>
+
+        <!-- University Name -->
+        <div class="university-name">Stanford University</div>
+        <div class="university-subtitle">Academic Excellence</div>
+
+        <!-- Divider -->
+        <div class="brand-divider"></div>
+
+        <!-- Description -->
+        <p class="brand-description">
+          Access your academic portal, research materials, and campus resources.
+        </p>
+
+        <!-- Premium Badge -->
+        <div class="premium-badge">
+          <i class="fas fa-shield-alt"></i> <span>SECURE ACCESS</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right: Premium Login Form -->
+    <div class="form-panel">
+      <div class="form-header">
+        <h1>Welcome back</h1>
+        <span><i class="fas fa-graduation-cap"></i> Academic Portal</span>
+      </div>
+
+      <form id="loginForm" onsubmit="handleLogin(event)" novalidate>
+        <!-- Email -->
+        <div class="input-group" id="emailGroup">
+          <div class="input-label">
+            <span>Email address</span>
+          </div>
+          <div class="input-field">
+            <div class="input-wrapper">
+              <i class="fas fa-envelope input-icon"></i>
+              <input type="email" id="email" placeholder="you@stanford.edu" required autocomplete="email">
+            </div>
+          </div>
+        </div>
+
+        <!-- Password -->
+        <div class="input-group" id="passwordGroup">
+          <div class="input-label">
+            <span>Password</span>
+            <a href="#" class="forgot-link">Forgot password?</a>
+          </div>
+          <div class="input-field">
+            <div class="input-wrapper">
+              <i class="fas fa-lock input-icon"></i>
+              <input type="password" id="password" placeholder="••••••••" required autocomplete="current-password" minlength="6">
+              <button type="button" class="toggle-password" id="togglePassword" aria-label="Toggle password visibility">
+                <i class="far fa-eye"></i>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Options -->
+        <div class="options-row">
+          <label class="checkbox-container">
+            <input type="checkbox" checked>
+            <span>Remember me</span>
+          </label>
+        </div>
+
+        <!-- Submit -->
+        <button type="submit" class="btn-login">
+          <span>Sign In</span> <i class="fas fa-arrow-right"></i>
+        </button>
+
+        <!-- Divider -->
+        <div class="divider">
+          <span>or continue with</span>
+        </div>
+
+        <!-- Social icons -->
+        <div class="social-icons">
+          <a href="#" class="social-btn" aria-label="Google">
+            <i class="fab fa-google"></i>
+          </a>
+          <a href="#" class="social-btn" aria-label="Microsoft">
+            <i class="fab fa-microsoft"></i>
+          </a>
+          <a href="#" class="social-btn" aria-label="Apple">
+            <i class="fab fa-apple"></i>
+          </a>
+          <a href="#" class="social-btn" aria-label="SSO">
+            <i class="fas fa-id-card"></i>
+          </a>
+        </div>
+
+        <div class="signup-text">
+          New to Stanford? <a href="#">Create account</a>
+        </div>
+
+        <!-- App Footer with Version -->
+        <div class="app-footer">
+          <span>Stanford Academic Portal</span> v4.2.1 • © 2026
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    // Premium Toast Notification System
+    class ToastNotification {
+      constructor() {
+        this.container = document.getElementById('toastContainer');
+      }
+
+      show(type, title, message, duration = 4000) {
+        const toast = document.createElement('div');
+        toast.className = `toast ${type}`;
+        
+        // Icon mapping
+        const icons = {
+          error: 'fa-exclamation-circle',
+          success: 'fa-check-circle',
+          warning: 'fa-exclamation-triangle',
+          info: 'fa-info-circle'
+        };
+
+        toast.innerHTML = `
+          <div class="toast-icon">
+            <i class="fas ${icons[type]}"></i>
+          </div>
+          <div class="toast-content">
+            <div class="toast-title">${title}</div>
+            <div class="toast-message">${message}</div>
+          </div>
+          <button class="toast-close" onclick="this.parentElement.remove()">
+            <i class="fas fa-times"></i>
+          </button>
+          <div class="toast-progress">
+            <div class="toast-progress-bar" style="animation-duration: ${duration}ms"></div>
+          </div>
+        `;
+
+        this.container.appendChild(toast);
+
+        // Auto remove after duration
+        setTimeout(() => {
+          if (toast.parentElement) {
+            toast.classList.add('removing');
+            setTimeout(() => {
+              if (toast.parentElement) {
+                toast.remove();
+              }
+            }, 300);
+          }
+        }, duration);
+      }
+
+      error(title, message) {
+        this.show('error', title, message);
+      }
+
+      success(title, message) {
+        this.show('success', title, message);
+      }
+
+      warning(title, message) {
+        this.show('warning', title, message);
+      }
+
+      info(title, message) {
+        this.show('info', title, message);
+      }
+    }
+
+    const toast = new ToastNotification();
+
+    // Clear error states
+    function clearErrors() {
+      document.querySelectorAll('.input-group').forEach(group => {
+        group.classList.remove('error');
+        const existingError = group.querySelector('.error-message');
+        if (existingError) {
+          existingError.remove();
+        }
+      });
+    }
+
+    // Show field error
+    function showFieldError(groupId, message) {
+      const group = document.getElementById(groupId);
+      group.classList.add('error');
+      
+      // Remove existing error message if any
+      const existingError = group.querySelector('.error-message');
+      if (existingError) {
+        existingError.remove();
+      }
+      
+      const errorDiv = document.createElement('div');
+      errorDiv.className = 'error-message';
+      errorDiv.innerHTML = `<i class="fas fa-exclamation-circle"></i> ${message}`;
+      group.appendChild(errorDiv);
+    }
+
+    // Password visibility toggle
+    (function() {
+      const toggleBtn = document.getElementById('togglePassword');
+      const passwordInput = document.getElementById('password');
+      
+      if (toggleBtn && passwordInput) {
+        toggleBtn.addEventListener('click', function(e) {
+          e.preventDefault();
+          const type = passwordInput.getAttribute('type') === 'password' ? 'text' : 'password';
+          passwordInput.setAttribute('type', type);
+          
+          const icon = this.querySelector('i');
+          if (type === 'text') {
+            icon.classList.remove('fa-eye');
+            icon.classList.add('fa-eye-slash');
+          } else {
+            icon.classList.remove('fa-eye-slash');
+            icon.classList.add('fa-eye');
+          }
+        });
+      }
+    })();
+
+    // Real-time validation on input
+    document.getElementById('email')?.addEventListener('input', function() {
+      const group = document.getElementById('emailGroup');
+      if (group.classList.contains('error')) {
+        if (this.value.trim() && this.value.includes('@')) {
+          group.classList.remove('error');
+          const existingError = group.querySelector('.error-message');
+          if (existingError) existingError.remove();
+        }
+      }
+    });
+
+    document.getElementById('password')?.addEventListener('input', function() {
+      const group = document.getElementById('passwordGroup');
+      if (group.classList.contains('error')) {
+        if (this.value.length >= 6) {
+          group.classList.remove('error');
+          const existingError = group.querySelector('.error-message');
+          if (existingError) existingError.remove();
+        }
+      }
+    });
+
+    function handleLogin(event) {
+      event.preventDefault();
+      clearErrors();
+
+      const email = document.getElementById('email')?.value.trim();
+      const password = document.getElementById('password')?.value;
+      let hasError = false;
+
+      // Email validation
+      if (!email) {
+        showFieldError('emailGroup', 'Email address is required');
+        toast.warning('Validation Error', 'Please enter your email address');
+        hasError = true;
+      } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        showFieldError('emailGroup', 'Please enter a valid email address');
+        toast.error('Invalid Email', 'Please enter a properly formatted email address');
+        hasError = true;
+      } else if (!email.endsWith('.edu')) {
+        toast.warning('Email Domain Notice', 'Please use your .edu email for academic access');
+      }
+
+      // Password validation
+      if (!password) {
+        showFieldError('passwordGroup', 'Password is required');
+        if (!hasError) {
+          toast.warning('Validation Error', 'Please enter your password');
+        }
+        hasError = true;
+      } else if (password.length < 6) {
+        showFieldError('passwordGroup', 'Password must be at least 6 characters');
+        toast.error('Weak Password', 'Password must be at least 6 characters long');
+        hasError = true;
+      }
+
+      if (hasError) return;
+
+      // Simulate login
+      const button = document.querySelector('.btn-login');
+      const originalHTML = button.innerHTML;
+      button.innerHTML = `<span>Authenticating</span> <i class="fas fa-circle-notch fa-spin"></i>`;
+      button.disabled = true;
+      button.style.opacity = '0.85';
+
+      setTimeout(() => {
+        button.innerHTML = originalHTML;
+        button.disabled = false;
+        button.style.opacity = '1';
+        
+        // Success notification
+        toast.success(
+          'Authentication Successful', 
+          `Welcome back! You've been securely logged in as ${email}`
+        );
+
+        // Optional: Add a second notification for premium feel
+        setTimeout(() => {
+          toast.info(
+            'Dashboard Ready', 
+            'Your academic dashboard is being prepared...'
+          );
+        }, 1500);
+      }, 1800);
+    }
+
+    // Demo prevention for social and links
+    document.querySelectorAll('.social-btn').forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        e.preventDefault();
+        toast.info('External Authentication', 'Redirecting to secure authentication provider...');
+      });
+    });
+
+    document.querySelector('.forgot-link')?.addEventListener('click', (e) => {
+      e.preventDefault();
+      toast.info('Password Recovery', 'Password reset instructions sent to your email.');
+    });
+
+    document.querySelector('.signup-text a')?.addEventListener('click', (e) => {
+      e.preventDefault();
+      toast.info('Account Creation', 'Opening secure registration form...');
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,1473 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Stanford Admin Dashboard | System Administration</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <style>
+    :root {
+      --cardinal: #8B0000;
+      --cardinal-light: #A52A2A;
+      --gold: #C9A84C;
+      --gold-light: #E8D5A3;
+      --bg: #F8F9FA;
+      --surface: #FFFFFF;
+      --text: #1A1A1A;
+      --text-secondary: #6B6B6B;
+      --border: rgba(0, 0, 0, 0.06);
+      --shadow-card: 0 2px 12px rgba(0, 0, 0, 0.06), 0 0 0 1px rgba(0, 0, 0, 0.03);
+      --shadow-elevated: 0 4px 20px rgba(0, 0, 0, 0.08), 0 1px 4px rgba(0, 0, 0, 0.04);
+      --shadow-md: 0 8px 30px rgba(0, 0, 0, 0.07);
+      --shadow-lg: 0 20px 60px rgba(0, 0, 0, 0.09);
+      --shadow-profile: 0 8px 30px rgba(0, 0, 0, 0.08), 0 2px 8px rgba(0, 0, 0, 0.04), 0 0 0 1px rgba(0, 0, 0, 0.04);
+      --scrollbar-width: 6px;
+      --scrollbar-track: #f5f5f5;
+      --scrollbar-thumb: #d0d0d0;
+      --scrollbar-thumb-hover: #b0b0b0;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    /* Premium Custom Scrollbar Styles */
+    ::-webkit-scrollbar {
+      width: var(--scrollbar-width);
+    }
+
+    ::-webkit-scrollbar-track {
+      background: transparent;
+      border-radius: 10px;
+      margin: 4px 0;
+    }
+
+    ::-webkit-scrollbar-thumb {
+      background: var(--scrollbar-thumb);
+      border-radius: 10px;
+      transition: background 0.3s ease;
+    }
+
+    ::-webkit-scrollbar-thumb:hover {
+      background: var(--scrollbar-thumb-hover);
+    }
+
+    /* Firefox scrollbar */
+    * {
+      scrollbar-width: thin;
+      scrollbar-color: var(--scrollbar-thumb) transparent;
+    }
+
+    /* Premium Sidebar Scrollbar */
+    .sidebar-nav::-webkit-scrollbar {
+      width: 5px;
+    }
+
+    .sidebar-nav::-webkit-scrollbar-track {
+      background: transparent;
+      border-radius: 10px;
+      margin: 8px 0;
+    }
+
+    .sidebar-nav::-webkit-scrollbar-thumb {
+      background: rgba(0, 0, 0, 0.12);
+      border-radius: 10px;
+      transition: background 0.3s ease;
+    }
+
+    .sidebar-nav::-webkit-scrollbar-thumb:hover {
+      background: rgba(0, 0, 0, 0.22);
+    }
+
+    /* Firefox */
+    .sidebar-nav {
+      scrollbar-width: thin;
+      scrollbar-color: rgba(0, 0, 0, 0.12) transparent;
+    }
+
+    body {
+      font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background: #f8f9fa;
+      min-height: 100vh;
+      color: var(--text);
+      position: relative;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Graph paper background */
+    body::before {
+      content: "";
+      position: fixed;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      background-image: 
+        linear-gradient(rgba(0, 0, 0, 0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0, 0, 0, 0.03) 1px, transparent 1px);
+      background-size: 30px 30px;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* Gold accent line at top */
+    body::after {
+      content: "";
+      position: fixed;
+      top: 0; left: 0;
+      width: 100%; height: 3px;
+      background: linear-gradient(90deg, var(--cardinal), var(--gold), var(--cardinal));
+      pointer-events: none;
+      z-index: 999;
+      animation: shimmerLine 8s ease-in-out infinite;
+    }
+
+    @keyframes shimmerLine {
+      0%, 100% { opacity: 0.8; }
+      50% { opacity: 1; }
+    }
+
+    /* Toast Container */
+    .toast-container {
+      position: fixed;
+      top: 28px; right: 28px;
+      z-index: 9999;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      pointer-events: none;
+    }
+
+    .toast {
+      min-width: 380px;
+      max-width: 440px;
+      background: var(--surface);
+      border-radius: 16px;
+      padding: 18px 22px;
+      display: flex;
+      align-items: flex-start;
+      gap: 16px;
+      box-shadow: var(--shadow-lg);
+      pointer-events: auto;
+      transform: translateX(120%);
+      animation: slideInToast 0.5s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+      position: relative;
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+
+    .toast::before {
+      content: "";
+      position: absolute;
+      left: 0; top: 0;
+      width: 4px; height: 100%;
+    }
+
+    .toast.success::before { background: #059669; }
+    .toast.error::before { background: #DC2626; }
+    .toast.warning::before { background: #D97706; }
+    .toast.info::before { background: #2563EB; }
+
+    @keyframes slideInToast {
+      from { transform: translateX(120%); opacity: 0; }
+      to { transform: translateX(0); opacity: 1; }
+    }
+
+    @keyframes slideOutToast {
+      from { transform: translateX(0); opacity: 1; }
+      to { transform: translateX(120%); opacity: 0; }
+    }
+
+    .toast.removing { animation: slideOutToast 0.35s ease-in forwards; }
+
+    .toast-icon {
+      width: 44px; height: 44px;
+      border-radius: 12px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.3rem; flex-shrink: 0;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.06);
+    }
+
+    .toast.success .toast-icon { background: #D1FAE5; color: #059669; }
+    .toast.error .toast-icon { background: #FEE2E2; color: #DC2626; }
+    .toast.warning .toast-icon { background: #FEF3C7; color: #D97706; }
+    .toast.info .toast-icon { background: #DBEAFE; color: #2563EB; }
+
+    .toast-content { flex: 1; }
+    .toast-title { font-weight: 650; font-size: 0.9rem; color: var(--text); margin-bottom: 3px; }
+    .toast-message { font-size: 0.8rem; color: var(--text-secondary); line-height: 1.4; }
+    .toast-close {
+      background: none; border: none; color: #999; cursor: pointer;
+      font-size: 0.9rem; padding: 6px; flex-shrink: 0;
+      border-radius: 8px; transition: all 0.2s;
+    }
+    .toast-close:hover { background: #f5f5f5; color: #333; }
+
+    .toast-progress {
+      position: absolute; bottom: 0; left: 4px; right: 0;
+      height: 3px; background: rgba(0, 0, 0, 0.04);
+    }
+    .toast-progress-bar {
+      height: 100%; border-radius: 0 2px 0 0;
+      animation: progressShrink 4s linear forwards;
+    }
+    .toast.success .toast-progress-bar { background: #059669; }
+    .toast.error .toast-progress-bar { background: #DC2626; }
+    .toast.warning .toast-progress-bar { background: #D97706; }
+    .toast.info .toast-progress-bar { background: #2563EB; }
+
+    @keyframes progressShrink {
+      from { width: 100%; }
+      to { width: 0%; }
+    }
+
+    /* Dashboard Layout */
+    .dashboard {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      min-height: 100vh;
+    }
+
+    /* Premium Sidebar - Fixed sections with scrollable nav */
+    .sidebar {
+      width: 280px;
+      background: #ffffff;
+      border-right: 1px solid rgba(0, 0, 0, 0.06);
+      display: flex;
+      flex-direction: column;
+      position: fixed;
+      top: 0; left: 0;
+      height: 100vh;
+      z-index: 10;
+      box-shadow: 4px 0 30px rgba(0, 0, 0, 0.04);
+    }
+
+    /* Fixed Logo Section */
+    .sidebar-logo {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 1.8rem 1.8rem 1.5rem;
+      border-bottom: 1px solid var(--border);
+      position: relative;
+      flex-shrink: 0;
+      background: #ffffff;
+      z-index: 2;
+    }
+
+    .sidebar-logo::after {
+      content: "";
+      position: absolute;
+      bottom: -1px; left: 1.8rem;
+      width: 40px; height: 2px;
+      background: var(--gold);
+      border-radius: 2px;
+    }
+
+    .logo-icon-wrapper {
+      position: relative;
+    }
+
+    .logo-icon {
+      width: 44px; height: 44px;
+      background: linear-gradient(135deg, var(--cardinal), var(--cardinal-light));
+      border-radius: 12px;
+      display: flex; align-items: center; justify-content: center;
+      color: white; font-size: 1.3rem;
+      box-shadow: 0 8px 20px rgba(139, 0, 0, 0.2);
+      position: relative;
+      z-index: 1;
+    }
+
+    .logo-glow {
+      position: absolute;
+      top: -4px; left: -4px;
+      width: 52px; height: 52px;
+      background: radial-gradient(circle, rgba(201, 168, 76, 0.2), transparent);
+      border-radius: 14px;
+      animation: logoGlow 3s ease-in-out infinite;
+    }
+
+    @keyframes logoGlow {
+      0%, 100% { transform: scale(1); opacity: 0.5; }
+      50% { transform: scale(1.1); opacity: 0.8; }
+    }
+
+    .logo-text {
+      font-weight: 700;
+      font-size: 1rem;
+      color: var(--text);
+      line-height: 1.3;
+      letter-spacing: -0.2px;
+    }
+    .logo-text small {
+      font-weight: 450; font-size: 0.7rem;
+      color: var(--text-secondary); display: block;
+      letter-spacing: 0.5px; text-transform: uppercase;
+    }
+
+    /* Scrollable Navigation - This is the key change */
+    .sidebar-nav {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      padding: 1rem 1.2rem;
+      overflow-y: auto;
+      overflow-x: hidden;
+      scroll-behavior: smooth;
+      position: relative;
+    }
+
+    /* Subtle fade effect at top and bottom of scroll area */
+    .sidebar-nav::before {
+      content: "";
+      position: sticky;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 8px;
+      background: linear-gradient(to bottom, #ffffff, transparent);
+      z-index: 1;
+      pointer-events: none;
+      flex-shrink: 0;
+    }
+
+    .sidebar-nav::after {
+      content: "";
+      position: sticky;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 8px;
+      background: linear-gradient(to top, #ffffff, transparent);
+      z-index: 1;
+      pointer-events: none;
+      flex-shrink: 0;
+    }
+
+    .nav-section {
+      font-size: 0.65rem;
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+      color: #999;
+      font-weight: 600;
+      padding: 0.6rem 0.8rem 0.4rem;
+      margin-top: 0.5rem;
+      flex-shrink: 0;
+    }
+
+    .nav-section:first-child {
+      margin-top: 0;
+    }
+
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 0.8rem 1rem;
+      border-radius: 12px;
+      color: var(--text-secondary);
+      text-decoration: none;
+      font-size: 0.88rem;
+      font-weight: 500;
+      transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+      cursor: pointer;
+      position: relative;
+      flex-shrink: 0;
+    }
+
+    .nav-item i {
+      width: 22px;
+      font-size: 1.05rem;
+      text-align: center;
+      transition: transform 0.25s ease;
+    }
+
+    .nav-item:hover {
+      background: #fafafa;
+      color: var(--text);
+      transform: translateX(3px);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+    }
+
+    .nav-item:hover i {
+      transform: scale(1.1);
+    }
+
+    .nav-item.active {
+      background: linear-gradient(135deg, rgba(139, 0, 0, 0.04), rgba(139, 0, 0, 0.01));
+      color: var(--cardinal);
+      font-weight: 600;
+      box-shadow: inset 0 0 0 1px rgba(139, 0, 0, 0.08), 0 2px 8px rgba(139, 0, 0, 0.06);
+    }
+
+    .nav-item.active::before {
+      content: "";
+      position: absolute;
+      left: 0; top: 50%;
+      transform: translateY(-50%);
+      width: 3px; height: 20px;
+      background: var(--cardinal);
+      border-radius: 3px;
+    }
+
+    .nav-item .badge {
+      margin-left: auto;
+      background: var(--cardinal);
+      color: white;
+      font-size: 0.68rem;
+      padding: 3px 10px;
+      border-radius: 20px;
+      font-weight: 600;
+      box-shadow: 0 2px 8px rgba(139, 0, 0, 0.25);
+    }
+
+    /* Fixed Footer Profile Section */
+    .sidebar-footer {
+      border-top: 1px solid var(--border);
+      padding: 1.2rem 1.8rem;
+      flex-shrink: 0;
+      background: #ffffff;
+      z-index: 2;
+      position: relative;
+    }
+
+    /* Subtle shadow above footer for depth */
+    .sidebar-footer::before {
+      content: "";
+      position: absolute;
+      top: -10px;
+      left: 0;
+      right: 0;
+      height: 10px;
+      background: linear-gradient(to bottom, rgba(0, 0, 0, 0.02), transparent);
+      pointer-events: none;
+    }
+
+    .profile-card {
+      background: #ffffff;
+      border-radius: 16px;
+      padding: 1rem;
+      box-shadow: var(--shadow-profile);
+      transition: all 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+      position: relative;
+      cursor: pointer;
+      border: 1px solid rgba(0, 0, 0, 0.05);
+    }
+
+    .profile-card::before {
+      content: "";
+      position: absolute;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      background: radial-gradient(circle at 30% 20%, rgba(201, 168, 76, 0.04), transparent 60%);
+      border-radius: 16px;
+      pointer-events: none;
+    }
+
+    .profile-card::after {
+      content: "";
+      position: absolute;
+      bottom: -2px; left: 20px; right: 20px;
+      height: 8px;
+      background: rgba(0, 0, 0, 0.06);
+      border-radius: 0 0 16px 16px;
+      filter: blur(8px);
+      z-index: -1;
+      transition: all 0.35s ease;
+    }
+
+    .profile-card:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 14px 40px rgba(0, 0, 0, 0.12), 0 4px 14px rgba(0, 0, 0, 0.06), 0 0 0 1px rgba(201, 168, 76, 0.1);
+      border-color: rgba(201, 168, 76, 0.15);
+    }
+
+    .profile-card:hover::after {
+      bottom: -4px;
+      filter: blur(12px);
+      opacity: 0.8;
+    }
+
+    .user-profile {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .user-avatar-wrapper {
+      position: relative;
+    }
+
+    .user-avatar {
+      width: 46px; height: 46px;
+      background: linear-gradient(135deg, #1a1a1a, #333);
+      border-radius: 14px;
+      display: flex; align-items: center; justify-content: center;
+      color: var(--gold-light);
+      font-weight: 650; font-size: 1rem;
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.12);
+      border: 2px solid rgba(201, 168, 76, 0.2);
+    }
+
+    .online-indicator {
+      position: absolute;
+      bottom: -1px; right: -1px;
+      width: 14px; height: 14px;
+      background: #059669;
+      border-radius: 50%;
+      border: 3px solid white;
+      box-shadow: 0 2px 6px rgba(5, 150, 105, 0.3);
+    }
+
+    .user-info { flex: 1; }
+    .user-name { font-weight: 650; font-size: 0.88rem; color: var(--text); letter-spacing: -0.2px; }
+    .user-role { font-size: 0.72rem; color: var(--text-secondary); letter-spacing: 0.3px; margin-top: 1px; }
+
+    .app-version {
+      font-size: 0.65rem;
+      color: #bbb;
+      margin-top: 0.8rem;
+      text-align: center;
+      letter-spacing: 0.5px;
+    }
+
+    /* Main Content */
+    .main-content {
+      flex: 1;
+      margin-left: 280px;
+      padding: 2.2rem 2.8rem;
+    }
+
+    /* Top Bar */
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 2.2rem;
+      animation: fadeInDown 0.7s ease-out;
+    }
+
+    @keyframes fadeInDown {
+      from { opacity: 0; transform: translateY(-15px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .page-title h1 {
+      font-size: 2rem;
+      font-weight: 750;
+      color: var(--text);
+      letter-spacing: -0.5px;
+      background: linear-gradient(135deg, #1a1a1a, #333);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .page-title p {
+      color: var(--text-secondary);
+      font-size: 0.88rem;
+      margin-top: 3px;
+      letter-spacing: 0.1px;
+    }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .search-bar {
+      display: flex;
+      align-items: center;
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: 14px;
+      padding: 0.7rem 1.2rem;
+      gap: 10px;
+      transition: all 0.3s ease;
+      box-shadow: var(--shadow-card);
+    }
+
+    .search-bar:focus-within {
+      border-color: var(--cardinal);
+      box-shadow: 0 0 0 4px rgba(139, 0, 0, 0.04), var(--shadow-md);
+      transform: translateY(-1px);
+    }
+
+    .search-bar i { color: #999; font-size: 0.9rem; }
+    .search-bar input {
+      border: none; outline: none; background: transparent;
+      font-size: 0.85rem; color: var(--text); width: 220px;
+      font-family: inherit; letter-spacing: 0.2px;
+    }
+    .search-bar input::placeholder { color: #bbb; }
+
+    .icon-btn {
+      width: 44px; height: 44px;
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: 14px;
+      display: flex; align-items: center; justify-content: center;
+      color: var(--text-secondary); cursor: pointer; transition: all 0.3s ease;
+      position: relative;
+      text-decoration: none;
+      box-shadow: var(--shadow-card);
+    }
+
+    .icon-btn:hover {
+      background: #fafafa;
+      border-color: #ddd;
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-md);
+    }
+
+    .icon-btn .notification-dot {
+      position: absolute;
+      top: 10px; right: 10px;
+      width: 9px; height: 9px;
+      background: #DC2626;
+      border-radius: 50%;
+      border: 2px solid white;
+      animation: pulse 2s ease-in-out infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.3); }
+    }
+
+    /* Stats Grid */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 1.4rem;
+      margin-bottom: 2.2rem;
+    }
+
+    .stat-card {
+      background: var(--surface);
+      border-radius: 18px;
+      padding: 1.6rem;
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow-card);
+      transition: all 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+      animation: fadeInUp 0.6s ease-out both;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .stat-card::after {
+      content: "";
+      position: absolute;
+      top: 0; right: 0;
+      width: 120px; height: 120px;
+      background: radial-gradient(circle, rgba(201, 168, 76, 0.03), transparent);
+      border-radius: 50%;
+      transform: translate(30px, -30px);
+      pointer-events: none;
+    }
+
+    .stat-card:nth-child(1) { animation-delay: 0.1s; }
+    .stat-card:nth-child(2) { animation-delay: 0.2s; }
+    .stat-card:nth-child(3) { animation-delay: 0.3s; }
+    .stat-card:nth-child(4) { animation-delay: 0.4s; }
+
+    @keyframes fadeInUp {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .stat-card:hover {
+      transform: translateY(-4px);
+      box-shadow: var(--shadow-lg);
+      border-color: rgba(201, 168, 76, 0.15);
+    }
+
+    .stat-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 1rem;
+    }
+
+    .stat-icon {
+      width: 46px; height: 46px;
+      border-radius: 14px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.2rem;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+    }
+
+    .stat-icon.users { background: #DBEAFE; color: #2563EB; }
+    .stat-icon.faculty { background: #D1FAE5; color: #059669; }
+    .stat-icon.courses { background: #FEF3C7; color: #D97706; }
+    .stat-icon.system { background: #FEE2E2; color: #DC2626; }
+
+    .stat-trend {
+      font-size: 0.75rem;
+      font-weight: 650;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px 10px;
+      border-radius: 8px;
+    }
+
+    .stat-trend.up { background: #D1FAE5; color: #059669; }
+    .stat-trend.down { background: #FEE2E2; color: #DC2626; }
+
+    .stat-value {
+      font-size: 2.2rem;
+      font-weight: 750;
+      color: var(--text);
+      letter-spacing: -1.5px;
+      line-height: 1;
+    }
+
+    .stat-label {
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+      margin-top: 4px;
+      letter-spacing: 0.2px;
+    }
+
+    /* Content Grid */
+    .content-grid {
+      display: grid;
+      grid-template-columns: 2fr 1fr;
+      gap: 1.5rem;
+    }
+
+    .content-card {
+      background: var(--surface);
+      border-radius: 18px;
+      padding: 1.6rem;
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow-card);
+      animation: fadeInUp 0.6s ease-out both;
+      position: relative;
+      overflow: hidden;
+      transition: all 0.3s ease;
+    }
+
+    .content-card::before {
+      content: "";
+      position: absolute;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      background: radial-gradient(circle at 100% 0%, rgba(201, 168, 76, 0.02), transparent 60%);
+      pointer-events: none;
+    }
+
+    .content-card:hover {
+      box-shadow: var(--shadow-md);
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 1.4rem;
+      position: relative;
+      z-index: 1;
+    }
+
+    .card-title {
+      font-weight: 700;
+      font-size: 1.05rem;
+      color: var(--text);
+      letter-spacing: -0.3px;
+    }
+
+    .card-link {
+      font-size: 0.8rem;
+      color: var(--cardinal);
+      text-decoration: none;
+      font-weight: 600;
+      transition: all 0.2s;
+    }
+
+    .card-link:hover { color: var(--cardinal-light); }
+
+    /* User Table */
+    .user-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.85rem;
+      position: relative;
+      z-index: 1;
+    }
+
+    .user-table th {
+      text-align: left;
+      padding: 0.8rem 1rem;
+      color: var(--text-secondary);
+      font-weight: 600;
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .user-table td {
+      padding: 0.95rem 1rem;
+      border-bottom: 1px solid rgba(0, 0, 0, 0.03);
+      color: var(--text);
+    }
+
+    .user-table tbody tr {
+      transition: all 0.2s ease;
+      cursor: pointer;
+    }
+
+    .user-table tbody tr:hover {
+      background: #fafafa;
+    }
+
+    .user-cell {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .user-avatar-small {
+      width: 38px; height: 38px;
+      border-radius: 10px;
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 650; font-size: 0.8rem; color: white;
+      flex-shrink: 0;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+    }
+
+    .user-avatar-small.admin { background: linear-gradient(135deg, #1a1a1a, #444); }
+    .user-avatar-small.faculty { background: linear-gradient(135deg, #2563EB, #1D4ED8); }
+    .user-avatar-small.student { background: linear-gradient(135deg, #059669, #047857); }
+    .user-avatar-small.staff { background: linear-gradient(135deg, #D97706, #B45309); }
+
+    .role-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 5px 10px;
+      border-radius: 8px;
+      font-size: 0.7rem;
+      font-weight: 650;
+    }
+
+    .role-badge.admin { background: #F3F4F6; color: #1a1a1a; }
+    .role-badge.faculty { background: #DBEAFE; color: #2563EB; }
+    .role-badge.student { background: #D1FAE5; color: #059669; }
+    .role-badge.staff { background: #FEF3C7; color: #D97706; }
+
+    .status-dot {
+      width: 8px; height: 8px;
+      border-radius: 50%;
+      display: inline-block;
+      margin-right: 6px;
+    }
+
+    .status-dot.active { background: #059669; box-shadow: 0 0 6px rgba(5, 150, 105, 0.4); }
+    .status-dot.inactive { background: #D1D5DB; }
+    .status-dot.suspended { background: #DC2626; box-shadow: 0 0 6px rgba(220, 38, 38, 0.4); }
+
+    /* System Health */
+    .health-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.6rem;
+      position: relative;
+      z-index: 1;
+    }
+
+    .health-item {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 0.95rem 1rem;
+      border-radius: 14px;
+      background: #fafafa;
+      border: 1px solid transparent;
+      transition: all 0.3s ease;
+      cursor: pointer;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.03);
+    }
+
+    .health-item:hover {
+      background: #ffffff;
+      border-color: var(--border);
+      box-shadow: var(--shadow-elevated);
+      transform: translateX(3px);
+    }
+
+    .health-icon {
+      width: 42px; height: 42px;
+      border-radius: 12px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.1rem;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.05);
+    }
+
+    .health-icon.good { background: #D1FAE5; color: #059669; }
+    .health-icon.warning { background: #FEF3C7; color: #D97706; }
+    .health-icon.critical { background: #FEE2E2; color: #DC2626; }
+
+    .health-info { flex: 1; }
+    .health-name { font-weight: 650; font-size: 0.85rem; color: var(--text); letter-spacing: -0.2px; }
+    .health-meta { font-size: 0.72rem; color: var(--text-secondary); margin-top: 2px; }
+
+    .health-status {
+      font-weight: 650;
+      font-size: 0.75rem;
+    }
+
+    .health-status.good { color: #059669; }
+    .health-status.warning { color: #D97706; }
+    .health-status.critical { color: #DC2626; }
+
+    /* Audit Log */
+    .audit-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+      position: relative;
+      z-index: 1;
+    }
+
+    .audit-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 0.8rem 1rem;
+      border-radius: 12px;
+      font-size: 0.82rem;
+      border: 1px solid transparent;
+      transition: all 0.2s;
+      cursor: pointer;
+      background: #fafafa;
+    }
+
+    .audit-item:hover {
+      background: #ffffff;
+      border-color: var(--border);
+      box-shadow: var(--shadow-elevated);
+    }
+
+    .audit-icon {
+      width: 34px; height: 34px;
+      border-radius: 8px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 0.9rem;
+      flex-shrink: 0;
+    }
+
+    .audit-icon.info { background: #DBEAFE; color: #2563EB; }
+    .audit-icon.warning { background: #FEF3C7; color: #D97706; }
+    .audit-icon.success { background: #D1FAE5; color: #059669; }
+    .audit-icon.error { background: #FEE2E2; color: #DC2626; }
+
+    .audit-info { flex: 1; }
+    .audit-action { font-weight: 600; font-size: 0.8rem; color: var(--text); }
+    .audit-user { font-size: 0.7rem; color: var(--text-secondary); margin-top: 1px; }
+    .audit-time { font-size: 0.68rem; color: #999; }
+
+    /* Quick Actions */
+    .quick-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.8rem;
+      margin-top: 1.2rem;
+      position: relative;
+      z-index: 1;
+    }
+
+    .action-btn {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 0.9rem 1rem;
+      background: #fafafa;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      cursor: pointer;
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      font-size: 0.83rem;
+      font-weight: 550;
+      color: var(--text);
+      text-decoration: none;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.03);
+    }
+
+    .action-btn:hover {
+      background: #ffffff;
+      border-color: #ddd;
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-elevated);
+    }
+
+    .action-btn i {
+      color: var(--cardinal);
+      font-size: 1rem;
+      transition: transform 0.3s ease;
+    }
+
+    .action-btn:hover i {
+      transform: scale(1.15);
+    }
+
+    /* Responsive */
+    @media (max-width: 1200px) {
+      .stats-grid { grid-template-columns: repeat(2, 1fr); }
+      .content-grid { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 900px) {
+      .sidebar { width: 240px; }
+      .main-content { margin-left: 240px; padding: 1.8rem; }
+    }
+
+    @media (max-width: 768px) {
+      .sidebar { display: none; }
+      .main-content { margin-left: 0; padding: 1.2rem; }
+      .stats-grid { grid-template-columns: 1fr; }
+      .top-bar { flex-direction: column; gap: 1rem; align-items: flex-start; }
+    }
+  </style>
+</head>
+<body>
+  <div class="toast-container" id="toastContainer"></div>
+
+  <div class="dashboard">
+    <!-- Sidebar with Fixed Logo/Profile and Scrollable Nav -->
+    <aside class="sidebar">
+      <!-- Fixed Logo Section -->
+      <div class="sidebar-logo">
+        <div class="logo-icon-wrapper">
+          <div class="logo-glow"></div>
+          <div class="logo-icon">
+            <i class="fas fa-university"></i>
+          </div>
+        </div>
+        <div class="logo-text">
+          Stanford
+          <small>Admin Portal</small>
+        </div>
+      </div>
+
+      <!-- Scrollable Navigation -->
+      <nav class="sidebar-nav">
+        <div class="nav-section">Overview</div>
+        <a href="#" class="nav-item active">
+          <i class="fas fa-th-large"></i> Dashboard
+        </a>
+        <a href="#" class="nav-item">
+          <i class="fas fa-chart-line"></i> Analytics
+        </a>
+        <a href="#" class="nav-item">
+          <i class="fas fa-bell"></i> Alerts
+          <span class="badge">7</span>
+        </a>
+        
+        <div class="nav-section">Management</div>
+        <a href="#" class="nav-item">
+          <i class="fas fa-users"></i> Users
+          <span class="badge">2.4k</span>
+        </a>
+        <a href="#" class="nav-item">
+          <i class="fas fa-user-tie"></i> Faculty
+        </a>
+        <a href="#" class="nav-item">
+          <i class="fas fa-user-graduate"></i> Students
+        </a>
+        <a href="#" class="nav-item">
+          <i class="fas fa-book"></i> Courses
+        </a>
+
+        <div class="nav-section">System</div>
+        <a href="#" class="nav-item">
+          <i class="fas fa-server"></i> Servers
+        </a>
+        <a href="#" class="nav-item">
+          <i class="fas fa-shield-alt"></i> Security
+          <span class="badge">2</span>
+        </a>
+        <a href="#" class="nav-item">
+          <i class="fas fa-database"></i> Database
+        </a>
+        <a href="#" class="nav-item">
+          <i class="fas fa-cog"></i> Settings
+        </a>
+
+        <!-- Extra items to demonstrate scrolling -->
+        <div class="nav-section">Advanced</div>
+        <a href="#" class="nav-item">
+          <i class="fas fa-code"></i> API Access
+        </a>
+        <a href="#" class="nav-item">
+          <i class="fas fa-plug"></i> Integrations
+        </a>
+        <a href="#" class="nav-item">
+          <i class="fas fa-history"></i> System Logs
+        </a>
+        <a href="#" class="nav-item">
+          <i class="fas fa-tools"></i> Maintenance
+        </a>
+        <a href="#" class="nav-item">
+          <i class="fas fa-question-circle"></i> Help & Support
+        </a>
+      </nav>
+
+      <!-- Fixed Footer Profile Section -->
+      <div class="sidebar-footer">
+        <div class="profile-card">
+          <div class="user-profile">
+            <div class="user-avatar-wrapper">
+              <div class="user-avatar">SA</div>
+              <div class="online-indicator"></div>
+            </div>
+            <div class="user-info">
+              <div class="user-name">Sarah Adams</div>
+              <div class="user-role">System Administrator</div>
+            </div>
+          </div>
+        </div>
+        <div class="app-version">Stanford Admin Portal v4.2.1 • © 2026</div>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+      <!-- Top Bar -->
+      <div class="top-bar">
+        <div class="page-title">
+          <h1>Admin Dashboard</h1>
+          <p>System administration & infrastructure management</p>
+        </div>
+        <div class="top-actions">
+          <div class="search-bar">
+            <i class="fas fa-search"></i>
+            <input type="text" placeholder="Search users, logs, courses...">
+          </div>
+          <a href="#" class="icon-btn" onclick="showToast('warning', 'System Alert', 'Backup service requires immediate attention')">
+            <i class="fas fa-bell"></i>
+            <span class="notification-dot"></span>
+          </a>
+          <a href="#" class="icon-btn" onclick="showToast('info', 'Audit Log', '23 new audit entries recorded today')">
+            <i class="fas fa-history"></i>
+          </a>
+        </div>
+      </div>
+
+      <!-- Stats Grid -->
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-header">
+            <div class="stat-icon users"><i class="fas fa-users"></i></div>
+            <span class="stat-trend up"><i class="fas fa-arrow-up"></i> +12%</span>
+          </div>
+          <div class="stat-value">2,456</div>
+          <div class="stat-label">Total Registered Users</div>
+        </div>
+
+        <div class="stat-card">
+          <div class="stat-header">
+            <div class="stat-icon faculty"><i class="fas fa-user-tie"></i></div>
+            <span class="stat-trend up"><i class="fas fa-check-circle"></i> Active</span>
+          </div>
+          <div class="stat-value">186</div>
+          <div class="stat-label">Faculty Members</div>
+        </div>
+
+        <div class="stat-card">
+          <div class="stat-header">
+            <div class="stat-icon courses"><i class="fas fa-book"></i></div>
+            <span class="stat-trend up">+8 New</span>
+          </div>
+          <div class="stat-value">342</div>
+          <div class="stat-label">Active Courses</div>
+        </div>
+
+        <div class="stat-card">
+          <div class="stat-header">
+            <div class="stat-icon system"><i class="fas fa-server"></i></div>
+            <span class="stat-trend down">99.9%</span>
+          </div>
+          <div class="stat-value">Uptime</div>
+          <div class="stat-label">System Health Status</div>
+        </div>
+      </div>
+
+      <!-- Content Grid -->
+      <div class="content-grid">
+        <!-- User Management Table -->
+        <div class="content-card">
+          <div class="card-header">
+            <span class="card-title">User Management</span>
+            <a href="#" class="card-link">View All Users →</a>
+          </div>
+          <div style="overflow-x: auto;">
+            <table class="user-table">
+              <thead>
+                <tr>
+                  <th>User</th>
+                  <th>Role</th>
+                  <th>Department</th>
+                  <th>Status</th>
+                  <th>Last Active</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr onclick="showToast('info', 'Dr. Robert Chen', 'Professor • Computer Science Department • Active since 2020')">
+                  <td>
+                    <div class="user-cell">
+                      <div class="user-avatar-small faculty">RC</div>
+                      <strong>Dr. Robert Chen</strong>
+                    </div>
+                  </td>
+                  <td><span class="role-badge faculty"><i class="fas fa-user-tie"></i> Faculty</span></td>
+                  <td>Computer Science</td>
+                  <td><span class="status-dot active"></span> Active</td>
+                  <td>Just now</td>
+                </tr>
+                <tr onclick="showToast('info', 'Emily Watson', 'Student • Computer Science • Junior Year • GPA: 3.8')">
+                  <td>
+                    <div class="user-cell">
+                      <div class="user-avatar-small student">EW</div>
+                      <strong>Emily Watson</strong>
+                    </div>
+                  </td>
+                  <td><span class="role-badge student"><i class="fas fa-user-graduate"></i> Student</span></td>
+                  <td>Computer Science</td>
+                  <td><span class="status-dot active"></span> Active</td>
+                  <td>5 min ago</td>
+                </tr>
+                <tr onclick="showToast('info', 'Mark Johnson', 'Staff • Administration • Full-time Employee')">
+                  <td>
+                    <div class="user-cell">
+                      <div class="user-avatar-small staff">MJ</div>
+                      <strong>Mark Johnson</strong>
+                    </div>
+                  </td>
+                  <td><span class="role-badge staff"><i class="fas fa-briefcase"></i> Staff</span></td>
+                  <td>Administration</td>
+                  <td><span class="status-dot active"></span> Active</td>
+                  <td>1 hour ago</td>
+                </tr>
+                <tr onclick="showToast('warning', 'Lisa Brown', 'Account suspended • Physics Department • Contact administrator')">
+                  <td>
+                    <div class="user-cell">
+                      <div class="user-avatar-small student">LB</div>
+                      <strong>Lisa Brown</strong>
+                    </div>
+                  </td>
+                  <td><span class="role-badge student"><i class="fas fa-user-graduate"></i> Student</span></td>
+                  <td>Physics</td>
+                  <td><span class="status-dot suspended"></span> Suspended</td>
+                  <td>3 days ago</td>
+                </tr>
+                <tr onclick="showToast('info', 'Admin Thomas', 'System Administrator • IT Services • Super Admin')">
+                  <td>
+                    <div class="user-cell">
+                      <div class="user-avatar-small admin">AT</div>
+                      <strong>Admin Thomas</strong>
+                    </div>
+                  </td>
+                  <td><span class="role-badge admin"><i class="fas fa-crown"></i> Admin</span></td>
+                  <td>IT Services</td>
+                  <td><span class="status-dot active"></span> Active</td>
+                  <td>Just now</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Side Panel -->
+        <div>
+          <!-- System Health Monitoring -->
+          <div class="content-card" style="margin-bottom: 1.5rem;">
+            <div class="card-header">
+              <span class="card-title">System Health</span>
+              <a href="#" class="card-link">Details →</a>
+            </div>
+            <div class="health-list">
+              <div class="health-item" onclick="showToast('success', 'Database Server', 'Fully operational • Uptime: 99.9% • Response: 12ms')">
+                <div class="health-icon good"><i class="fas fa-database"></i></div>
+                <div class="health-info">
+                  <div class="health-name">Database Server</div>
+                  <div class="health-meta">Response Time: 12ms</div>
+                </div>
+                <span class="health-status good">Operational</span>
+              </div>
+              <div class="health-item" onclick="showToast('success', 'Web Server', 'Running smoothly • Uptime: 100% • Load: 23%')">
+                <div class="health-icon good"><i class="fas fa-globe"></i></div>
+                <div class="health-info">
+                  <div class="health-name">Web Server</div>
+                  <div class="health-meta">Current Load: 23%</div>
+                </div>
+                <span class="health-status good">Operational</span>
+              </div>
+              <div class="health-item" onclick="showToast('warning', 'Email Service', 'Performance degraded • Queue: 45 pending')">
+                <div class="health-icon warning"><i class="fas fa-envelope"></i></div>
+                <div class="health-info">
+                  <div class="health-name">Email Service</div>
+                  <div class="health-meta">Queue: 45 messages</div>
+                </div>
+                <span class="health-status warning">Degraded</span>
+              </div>
+              <div class="health-item" onclick="showToast('error', 'Backup Service', 'CRITICAL • Last successful backup: 12 hours ago')">
+                <div class="health-icon critical"><i class="fas fa-cloud-upload-alt"></i></div>
+                <div class="health-info">
+                  <div class="health-name">Backup Service</div>
+                  <div class="health-meta">Last Backup: 12h ago</div>
+                </div>
+                <span class="health-status critical">Failed</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Recent Audit Log -->
+          <div class="content-card">
+            <div class="card-header">
+              <span class="card-title">Audit Log</span>
+              <a href="#" class="card-link">View All →</a>
+            </div>
+            <div class="audit-list">
+              <div class="audit-item" onclick="showToast('info', 'Account Created', 'New faculty account created by Admin Thomas')">
+                <div class="audit-icon success"><i class="fas fa-user-plus"></i></div>
+                <div class="audit-info">
+                  <div class="audit-action">User account created</div>
+                  <div class="audit-user">Admin Thomas</div>
+                </div>
+                <div class="audit-time">2m ago</div>
+              </div>
+              <div class="audit-item" onclick="showToast('warning', 'Permission Modified', 'Role changed for Lisa Brown by System')">
+                <div class="audit-icon warning"><i class="fas fa-shield-alt"></i></div>
+                <div class="audit-info">
+                  <div class="audit-action">Permission modified</div>
+                  <div class="audit-user">System</div>
+                </div>
+                <div class="audit-time">15m ago</div>
+              </div>
+              <div class="audit-item" onclick="showToast('info', 'Course Added', 'New course: Advanced AI Systems by Dr. Chen')">
+                <div class="audit-icon info"><i class="fas fa-book"></i></div>
+                <div class="audit-info">
+                  <div class="audit-action">New course added</div>
+                  <div class="audit-user">Dr. Robert Chen</div>
+                </div>
+                <div class="audit-time">1h ago</div>
+              </div>
+              <div class="audit-item" onclick="showToast('error', 'Failed Login', 'Multiple failed attempts from IP 192.168.1.45')">
+                <div class="audit-icon error"><i class="fas fa-exclamation-triangle"></i></div>
+                <div class="audit-info">
+                  <div class="audit-action">Failed login attempt</div>
+                  <div class="audit-user">Unknown Source</div>
+                </div>
+                <div class="audit-time">2h ago</div>
+              </div>
+            </div>
+
+            <!-- Quick Actions -->
+            <div class="quick-actions">
+              <a href="#" class="action-btn" onclick="showToast('success', 'User Created', 'New user account created successfully')">
+                <i class="fas fa-user-plus"></i> Add User
+              </a>
+              <a href="#" class="action-btn" onclick="showToast('info', 'Course Management', 'Opening course creation wizard...')">
+                <i class="fas fa-book-medical"></i> Add Course
+              </a>
+              <a href="#" class="action-btn" onclick="showToast('info', 'Reports', 'Generating comprehensive system report...')">
+                <i class="fas fa-file-alt"></i> Reports
+              </a>
+              <a href="#" class="action-btn" onclick="showToast('warning', 'System Backup', 'Initiating manual backup process...')">
+                <i class="fas fa-cloud-upload-alt"></i> Backup
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    // Premium Toast Notification System
+    class ToastNotification {
+      constructor() {
+        this.container = document.getElementById('toastContainer');
+      }
+
+      show(type, title, message, duration = 4500) {
+        const toast = document.createElement('div');
+        toast.className = `toast ${type}`;
+        
+        const icons = {
+          success: 'fa-check-circle',
+          error: 'fa-exclamation-circle',
+          warning: 'fa-exclamation-triangle',
+          info: 'fa-info-circle'
+        };
+
+        toast.innerHTML = `
+          <div class="toast-icon">
+            <i class="fas ${icons[type]}"></i>
+          </div>
+          <div class="toast-content">
+            <div class="toast-title">${title}</div>
+            <div class="toast-message">${message}</div>
+          </div>
+          <button class="toast-close" onclick="this.parentElement.remove()">
+            <i class="fas fa-times"></i>
+          </button>
+          <div class="toast-progress">
+            <div class="toast-progress-bar" style="animation-duration: ${duration}ms"></div>
+          </div>
+        `;
+
+        this.container.appendChild(toast);
+
+        setTimeout(() => {
+          if (toast.parentElement) {
+            toast.classList.add('removing');
+            setTimeout(() => {
+              if (toast.parentElement) toast.remove();
+            }, 350);
+          }
+        }, duration);
+      }
+    }
+
+    const toastSystem = new ToastNotification();
+
+    function showToast(type, title, message) {
+      toastSystem.show(type, title, message);
+    }
+
+    // Admin welcome notifications
+    setTimeout(() => {
+      showToast('success', 'System Ready', 'All core services operational. 2,456 users registered.');
+    }, 1000);
+
+    setTimeout(() => {
+      showToast('warning', 'Backup Service Alert', 'Automated backup failed 12 hours ago. Manual backup recommended.');
+    }, 3000);
+
+    setTimeout(() => {
+      showToast('info', 'Security Notice', '1 suspicious login attempt blocked in last 24 hours.');
+    }, 5000);
+
+    // Navigation interactions
+    document.querySelectorAll('.nav-item').forEach(item => {
+      item.addEventListener('click', function(e) {
+        e.preventDefault();
+        document.querySelectorAll('.nav-item').forEach(i => i.classList.remove('active'));
+        this.classList.add('active');
+        const text = this.textContent.trim();
+        showToast('info', 'Navigation', `Opening ${text} section...`);
+      });
+    });
+  </script>
+</body>
+</html>
